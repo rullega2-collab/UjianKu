@@ -1,39 +1,27 @@
-
 name: Buat APK UjianKu
 on:
   workflow_dispatch:
 
 jobs:
-  membangun:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       
-      - name: Unzip source
-        run: |
-          unzip -o ujian-ku.zip -d sumber
-          ls -R sumber | head -n 100
-
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
-
+          
       - uses: gradle/actions/setup-gradle@v4
-
+      
       - name: Build APK
         run: |
-          GRADLEW_PATH=$(find sumber -name "gradlew" -type f | head -n 1)
-          echo "Ditemukan: $GRADLEW_PATH"
-          ROOT=$(dirname "$GRADLEW_PATH")
-          echo "ROOT: $ROOT"
-          chmod +x "$ROOT/gradlew"
-          ls -la "$ROOT"
-          cd "$ROOT"
-          ./gradlew assembleDebug
-
+          chmod +x ./gradlew
+          ./gradlew assembleDebug --stacktrace
+          
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: UjianKu-APK
-          path: "**/app/build/outputs/apk/debug/*.apk"
+          name: APK-UjianKu
+          path: app/build/outputs/apk/debug/*.apk
