@@ -14,15 +14,17 @@ jobs:
           java-version: '17'
           
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.5
+      
+      - name: Cek file
+        run: |
+          ls -la
+          echo "--- cari gradle file ---"
+          find . -maxdepth 3 -type f | head -20
       
       - name: Build APK
-        run: |
-          GRADLEW=$(find . -name "gradlew" -type f | head -1)
-          echo "Ketemu di: $GRADLEW"
-          DIR=$(dirname "$GRADLEW")
-          chmod +x "$GRADLEW"
-          cd "$DIR"
-          ./gradlew assembleDebug --stacktrace
+        run: gradle assembleDebug --stacktrace
           
       - name: Upload APK
         uses: actions/upload-artifact@v4
@@ -30,4 +32,5 @@ jobs:
           name: APK-UjianKu
           path: |
             **/app/build/outputs/apk/debug/*.apk
+            **/build/outputs/apk/debug/*.apk
             app/build/outputs/apk/debug/*.apk
