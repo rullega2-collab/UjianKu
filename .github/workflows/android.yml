@@ -1,0 +1,42 @@
+name: Build APK UjianKu
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'ujian-ku.zip'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Ambil kode
+        uses: actions/checkout@v4
+
+      - name: Ekstrak ZIP
+        run: |
+          unzip -o ujian-ku.zip -d sumber
+          find sumber -name settings.gradle.kts
+
+      - name: Siapkan Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Siapkan Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build APK
+        run: |
+          ANDROID_DIR=$(dirname "$(find sumber -name settings.gradle.kts | head -n 1)")
+          gradle -p "$ANDROID_DIR" assembleDebug
+
+      - name: Simpan APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: UjianKu-APK
+          path: sumber/**/build/outputs/apk/debug/*.apk
